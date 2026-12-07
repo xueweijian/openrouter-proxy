@@ -1,0 +1,18 @@
+[package]
+name = "llm/openrouter-proxy"
+version = "0.2.0"
+description = "OpenRouter generic reverse proxy (stealth model geogate bypass) running on WinterJS"
+
+[dependencies]
+"wasmer/winterjs" = "*"
+
+[fs]
+"/src" = "./src"
+
+[[command]]
+name = "script"
+module = "wasmer/winterjs:winterjs"
+runner = "https://webc.org/runner/wasi"
+
+[command.annotations.wasi]
+main-args = ["serve", "/src/index.js", "--script"]

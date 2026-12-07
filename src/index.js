@@ -108,11 +108,11 @@ async function handler(req) {
     if (!DROP_RES.has(k.toLowerCase())) resHeaders.set(k, v);
   }
 
-  // 上游 body 只碰一次（WinterJS 约束 #2）：流式透传
-  let resBody = null;
-  if (up.body) {
-    resBody = up.body.pipeThrough(new TransformStream()); // WinterJS 约束 #4：content-length 已删
-  }
+  // 上游 body 只碰一次（WinterJS 约束 #2）：先把 getter 读进变量，
+  // 之后的判断和 pipeThrough 全部走变量（`if (up.body)` + `up.body.pipeThrough` 会触发
+  // "Response body has already been used"，2026-12 实测复现）
+  const rawBody = up.body;
+  const resBody = rawBody ? rawBody.pipeThrough(new TransformStream()) : null; // content-length 已删
 
   return cors(new Response(resBody, { status: up.status, headers: resHeaders }));
 }

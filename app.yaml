@@ -1,0 +1,7 @@
+kind: wasmer.io/App.v0
+name: openrouter-proxy
+owner: llm
+package: .
+locality:
+  regions:
+    - us-losa1
